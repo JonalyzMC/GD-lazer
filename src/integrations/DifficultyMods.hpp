@@ -53,9 +53,13 @@ inline void applyDifficultyMods(GJDifficultySprite* face, GJGameLevel* level) {
                 auto& map = dibDifficultyMap();
                 auto it = map.find(level->m_levelID.value());
                 if (it != map.end() && it->second > 0) {
-                    auto frameName = fmt::format("hiimjustin000.demons_in_between/DIB_{:02d}_btn_001.png", it->second);
-                    if (auto* frame = sfc->spriteFrameByName(frameName.c_str())) {
+                    auto f1 = fmt::format("hiimjustin000.demons_in_between/DIB_{:02d}_001.png", it->second);
+                    auto f2 = fmt::format("hiimjustin000.demons_in_between/DIB_{:02d}_btn_001.png", it->second);
+                    if (auto* frame = sfc->spriteFrameByName(f1.c_str())) {
                         face->setDisplayFrame(frame);
+                        return;
+                    } else if (auto* frame2 = sfc->spriteFrameByName(f2.c_str())) {
+                        face->setDisplayFrame(frame2);
                         return;
                     }
                 }
@@ -67,8 +71,8 @@ inline void applyDifficultyMods(GJDifficultySprite* face, GJGameLevel* level) {
     int mdStars = stars;
     if (isOfficial) {
         int d = static_cast<int>(level->m_difficulty);
-        if (d == 40 && stars >= 9) mdStars = 7;
-        else if (d == 50 && stars >= 11) mdStars = 9;
+        if (d == 4 && stars >= 9) mdStars = 7;
+        else if (d == 5 && stars >= 11) mdStars = 9;
     }
 
     if ((mdStars == 4 || mdStars == 7 || mdStars == 9) && loader->isModLoaded("uproxide.more_difficulties")) {
