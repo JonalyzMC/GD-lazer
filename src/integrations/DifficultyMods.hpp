@@ -62,8 +62,17 @@ inline void applyDifficultyMods(GJDifficultySprite* face, GJGameLevel* level) {
         }
     }
 
-    // 2. More Difficulties (4-star Casual, 7-star Tough, 9-star Cruel)
-    if ((stars == 4 || stars == 7 || stars == 9) && loader->isModLoaded("uproxide.more_difficulties")) {
+    // 2. More Difficulties (all difficulties including Insane and official levels)
+    int diffNum = stars;
+    if (diffNum <= 0) {
+        int d = static_cast<int>(level->m_difficulty);
+        if (d == 10) diffNum = 2;
+        else if (d == 20) diffNum = 3;
+        else if (d == 30) diffNum = 5;
+        else if (d == 40) diffNum = 6;
+        else if (d == 50) diffNum = 8;
+    }
+    if (diffNum >= 1 && diffNum <= 10 && loader->isModLoaded("uproxide.more_difficulties")) {
         if (auto* mdMod = loader->getLoadedMod("uproxide.more_difficulties")) {
             bool enabled = (stars == 4 && mdMod->getSavedValue<bool>("casual", true)) ||
                            (stars == 7 && mdMod->getSavedValue<bool>("tough", true)) ||
@@ -78,7 +87,7 @@ inline void applyDifficultyMods(GJDifficultySprite* face, GJGameLevel* level) {
                     if (level->m_isEpic == 2) extra = "_Legendary";
                     else if (level->m_isEpic == 3) extra = "_Mythic";
                 }
-                auto frameName = fmt::format("uproxide.more_difficulties/MD_Difficulty0{}{}.png", stars, extra);
+                auto frameName = fmt::format("uproxide.more_difficulties/MD_Difficulty{:02d}{}.png", diffNum, extra);
                 if (auto* frame = sfc->spriteFrameByName(frameName.c_str())) {
                     face->setDisplayFrame(frame);
                     return;
