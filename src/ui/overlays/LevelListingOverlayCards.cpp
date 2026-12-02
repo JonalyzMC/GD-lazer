@@ -112,7 +112,7 @@ void LevelListingOverlay::addCard(CCObject* item) {
         int frame = level ? facts::difficultyFrame(level) : facts::listFrame(list->m_difficulty);
         auto state = level ? facts::featureState(level) : list->m_featured ? GJFeatureState::Featured : GJFeatureState::None;
         float faceSize = 24 * k;
-        auto face = facts::difficultyFace(frame, state, faceSize);
+        auto face = facts::difficultyFace(frame, state, faceSize, level);
         face->setPosition({ex + faceSize / 2, ey});
         root->addChild(face, 2);
         ex += faceSize + 5 * k;

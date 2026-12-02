@@ -1,3 +1,4 @@
+#include "../../integrations/DifficultyMods.hpp"
 #pragma once
 
 // Private to the SongSelect*.cpp files: the sizes, colours and helpers they share.
@@ -248,7 +249,10 @@ namespace songselect {
 
     inline CCNode* difficultyFace(levels::Entry const& e, float size) {
         auto face = GJDifficultySprite::create(e.difficulty, GJDifficultyName::Short);
-        if (!e.official && e.level) face->updateFeatureState(featureState(e.level));
+        if (!e.official && e.level) {
+            face->updateFeatureState(featureState(e.level));
+            integrations::applyDifficultyMods(face, e.level);
+        }
         face->setCascadeOpacityEnabled(true); // the feature glow fades with it
         auto s = face->getContentSize();
         face->setScale(size / std::max(1.f, std::max(s.width, s.height)));

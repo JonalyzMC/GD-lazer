@@ -1,3 +1,4 @@
+#include "../../integrations/DifficultyMods.hpp"
 #include <Geode/Geode.hpp>
 #include <Geode/modify/MenuLayer.hpp>
 
@@ -22,6 +23,7 @@ class $modify(LazerMenuBottomText, MenuLayer) {
 
 // Turned on or off from the settings: the open menu follows at once.
 $on_mod(Loaded) {
+    lazer::integrations::ensureDIBListener();
     listenForSettingChanges<bool>("menu-bottom-text", [](bool shown) {
         auto scene = CCDirector::get()->getRunningScene();
         auto menu = scene ? scene->getChildByType<MenuLayer>(0) : nullptr;

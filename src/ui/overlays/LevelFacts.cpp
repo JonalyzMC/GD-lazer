@@ -1,3 +1,4 @@
+#include "../../integrations/DifficultyMods.hpp"
 #include "LevelFacts.hpp"
 
 #include "../../levels/LevelLibrary.hpp"
@@ -84,9 +85,10 @@ GJFeatureState featureState(GJGameLevel* level) {
     }
 }
 
-CCNode* difficultyFace(int frame, GJFeatureState state, float size) {
+CCNode* difficultyFace(int frame, GJFeatureState state, float size, GJGameLevel* level) {
     auto face = GJDifficultySprite::create(frame, GJDifficultyName::Short);
     face->updateFeatureState(state);
+    if (level) integrations::applyDifficultyMods(face, level);
     face->setCascadeOpacityEnabled(true); // the feature glow fades with it
     auto s = face->getContentSize();
     face->setScale(size / std::max(1.f, std::max(s.width, s.height)));

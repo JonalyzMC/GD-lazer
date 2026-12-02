@@ -23,7 +23,7 @@ int difficultyFrame(GJGameLevel* level);
 int listFrame(int listDifficulty);
 GJFeatureState featureState(GJGameLevel* level);
 // The difficulty face at `size` (its feature glow fades with its parent).
-cocos2d::CCNode* difficultyFace(int frame, GJFeatureState state, float size);
+cocos2d::CCNode* difficultyFace(int frame, GJFeatureState state, float size, GJGameLevel* level = nullptr);
 // The level's length in a word ("long", "platformer").
 std::string lengthName(GJGameLevel* level);
 

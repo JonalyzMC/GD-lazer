@@ -142,7 +142,7 @@ void LevelPage::buildHero() {
     // The difficulty face with its stars, the coins, then the song.
     y = top + 52 * k;
     float faceSize = 44 * k;
-    auto face = facts::difficultyFace(facts::difficultyFrame(level), facts::featureState(level), faceSize);
+    auto face = facts::difficultyFace(facts::difficultyFrame(level), facts::featureState(level), faceSize, level);
     face->setPosition({x + faceSize / 2, -y});
     m_hero->addChild(face, 3);
     cx = x + faceSize + 10 * k;
