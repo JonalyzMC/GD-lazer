@@ -368,7 +368,7 @@ void SongSelect::buildOnlineFilter() {
     x += refresh.node->getContentSize().width + 6 * k;
 
     // Other mods' buttons on GD's search screen, after GD's own controls.
-    if (m_request.searchPage) {
+    if (false && m_request.searchPage) {
         if (auto scanned = Ref(LevelSearchLayer::create(0))) {
             for (auto& button : scanSearchModButtons(scanned)) {
                 log::debug("Search page mod button: {}", button.id);
