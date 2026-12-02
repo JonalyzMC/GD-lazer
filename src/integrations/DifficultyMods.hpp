@@ -27,16 +27,14 @@ inline void ensureDIBListener() {
     static bool registered = false;
     if (registered) return;
     registered = true;
-    new geode::EventListener<geode::EventFilter<DemonsInBetweenLoadedEvent>>(
-        +[](const std::map<int, DIBLadderDemon>& demons) {
-            auto& map = dibDifficultyMap();
-            map.clear();
-            for (auto const& [id, demon] : demons) {
-                map[id] = demon.difficulty;
-            }
-            return false;
+    DemonsInBetweenLoadedEvent().listen([](const std::map<int, DIBLadderDemon>& demons) {
+        auto& map = dibDifficultyMap();
+        map.clear();
+        for (auto const& [id, demon] : demons) {
+            map[id] = demon.difficulty;
         }
-    );
+        return false;
+    }).leak();
 }
 
 inline void applyDifficultyMods(GJDifficultySprite* face, GJGameLevel* level) {
