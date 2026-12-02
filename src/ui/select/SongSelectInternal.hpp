@@ -249,8 +249,8 @@ namespace songselect {
 
     inline CCNode* difficultyFace(levels::Entry const& e, float size) {
         auto face = GJDifficultySprite::create(e.difficulty, GJDifficultyName::Short);
-        if (!e.official && e.level) {
-            face->updateFeatureState(featureState(e.level));
+        if (e.level) {
+            if (!e.official) face->updateFeatureState(featureState(e.level));
             integrations::applyDifficultyMods(face, e.level);
         }
         face->setCascadeOpacityEnabled(true); // the feature glow fades with it

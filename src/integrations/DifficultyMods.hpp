@@ -4,19 +4,19 @@
 #include <Geode/loader/Event.hpp>
 #include <map>
 
-namespace lazer::integrations {
-
-struct DIBLadderDemon {
+struct LadderDemon {
     int id = 0;
     double tier = 0.0;
     double enjoyment = 0.0;
     int difficulty = 0;
 };
 
-class DemonsInBetweenLoadedEvent : public geode::Event<DemonsInBetweenLoadedEvent, bool(const std::map<int, DIBLadderDemon>&)> {
+class DemonsInBetweenLoadedEvent : public geode::Event<DemonsInBetweenLoadedEvent, bool(const std::map<int, LadderDemon>&)> {
 public:
     using Event::Event;
 };
+
+namespace lazer::integrations {
 
 inline std::map<int, int>& dibDifficultyMap() {
     static std::map<int, int> map;
@@ -27,7 +27,7 @@ inline void ensureDIBListener() {
     static bool registered = false;
     if (registered) return;
     registered = true;
-    DemonsInBetweenLoadedEvent().listen([](const std::map<int, DIBLadderDemon>& demons) {
+    DemonsInBetweenLoadedEvent().listen([](const std::map<int, LadderDemon>& demons) {
         auto& map = dibDifficultyMap();
         map.clear();
         for (auto const& [id, demon] : demons) {
@@ -44,9 +44,10 @@ inline void applyDifficultyMods(GJDifficultySprite* face, GJGameLevel* level) {
     auto* loader = geode::Loader::get();
     auto* sfc = cocos2d::CCSpriteFrameCache::sharedSpriteFrameCache();
     int stars = level->m_stars.value();
+    bool isOfficial = (level->m_levelType == GJLevelType::Main);
 
-    // 1. Demons in Between (10-star demon levels)
-    if (stars >= 10 && loader->isModLoaded("hiimjustin000.demons_in_between")) {
+    // 1. Demons in Between (online 10-star demon levels)
+    if (!isOfficial && stars >= 10 && loader->isModLoaded("hiimjustin000.demons_in_between")) {
         if (auto* dibMod = loader->getLoadedMod("hiimjustin000.demons_in_between")) {
             if (dibMod->getSettingValue<bool>("enable-difficulties")) {
                 auto& map = dibDifficultyMap();
@@ -62,21 +63,19 @@ inline void applyDifficultyMods(GJDifficultySprite* face, GJGameLevel* level) {
         }
     }
 
-    // 2. More Difficulties (all difficulties including Insane and official levels)
-    int diffNum = stars;
-    if (diffNum <= 0) {
+    // 2. More Difficulties (4-star Casual, 7-star Tough, 9-star Cruel + official equivalents)
+    int mdStars = stars;
+    if (isOfficial) {
         int d = static_cast<int>(level->m_difficulty);
-        if (d == 10) diffNum = 2;
-        else if (d == 20) diffNum = 3;
-        else if (d == 30) diffNum = 5;
-        else if (d == 40) diffNum = 6;
-        else if (d == 50) diffNum = 8;
+        if (d == 40 && stars >= 9) mdStars = 7;
+        else if (d == 50 && stars >= 11) mdStars = 9;
     }
-    if (diffNum >= 1 && diffNum <= 10 && loader->isModLoaded("uproxide.more_difficulties")) {
+
+    if ((mdStars == 4 || mdStars == 7 || mdStars == 9) && loader->isModLoaded("uproxide.more_difficulties")) {
         if (auto* mdMod = loader->getLoadedMod("uproxide.more_difficulties")) {
-            bool enabled = (stars == 4 && mdMod->getSavedValue<bool>("casual", true)) ||
-                           (stars == 7 && mdMod->getSavedValue<bool>("tough", true)) ||
-                           (stars == 9 && mdMod->getSavedValue<bool>("cruel", true));
+            bool enabled = (mdStars == 4 && mdMod->getSavedValue<bool>("casual", true)) ||
+                           (mdStars == 7 && mdMod->getSavedValue<bool>("tough", true)) ||
+                           (mdStars == 9 && mdMod->getSavedValue<bool>("cruel", true));
             if (enabled) {
                 std::string extra = "";
                 bool legacy = mdMod->getSettingValue<bool>("legacy-difficulties");
@@ -87,7 +86,7 @@ inline void applyDifficultyMods(GJDifficultySprite* face, GJGameLevel* level) {
                     if (level->m_isEpic == 2) extra = "_Legendary";
                     else if (level->m_isEpic == 3) extra = "_Mythic";
                 }
-                auto frameName = fmt::format("uproxide.more_difficulties/MD_Difficulty{:02d}{}.png", diffNum, extra);
+                auto frameName = fmt::format("uproxide.more_difficulties/MD_Difficulty{:02d}{}.png", mdStars, extra);
                 if (auto* frame = sfc->spriteFrameByName(frameName.c_str())) {
                     face->setDisplayFrame(frame);
                     return;
