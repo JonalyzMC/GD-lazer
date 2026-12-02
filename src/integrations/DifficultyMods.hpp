@@ -90,8 +90,8 @@ inline void applyDifficultyMods(GJDifficultySprite* face, GJGameLevel* level) {
     }
 }
 
+} // namespace lazer::integrations
+
 $execute {
     lazer::integrations::ensureDIBListener();
 }
-
-} // namespace lazer::integrations
